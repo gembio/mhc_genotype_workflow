@@ -8,6 +8,9 @@ Authors:
 - Heloisa S. Andrade (heloandrade96@ib.usp.br)
 
 
+> [!IMPORTANT]
+> This version of the workflow supports only Illumina WGS data and is intended for use with hundreds to thousands of samples simultaneously. If you are interested only in HLA SNPs and alleles (not the full MHC region), are processing only a few samples, or are processing Exome or Nanopore data, please use the [hla-mapper v5 workflow](https://github.com/erickcastelli/hla-mapper).
+
 ## Summary
 
 * [Important notes and data compatibility](#important-notes-and-data-compatibility)
