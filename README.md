@@ -1,18 +1,34 @@
 
-# HLA genotyping, haplotyping, and allele calling from short-read next-generation sequencing data
-
+# Calling SNPs and InDels across the MHC region, full lenght haplotytes, and HLA alleles from Illumina short-read whole-genome sequencing (WGS) data
 Version 3.0 (December 11th, 2026)
 
-Authora:
+Authors:
 - Erick C. Castelli (erick.castelli@unesp.br)
 - Nayane S. Brito Silva (nayane.brito@unesp.br)
 - Heloisa S. Andrade (heloandrade96@ib.usp.br)
 
 
-## Important notes:
+## Summary
+
+* [Important notes and data compatibility](#important-notes-and-data-compatibility)
+* [Dependences](#dependences)
+* [Step 0: Downloading and Extracting sequencing MHC data from WGS](#step-0-downloading-and-extracting-sequencing-mhc-data-from-wgs)
+* [Step 1: Using hla-mapper to get unbiased read alignment for HLA genes](#step-1-using-hla-mapper-to-get-unbiased-read-alignment-for-hla-genes)
+* [Step 2: Marking duplicate reads](#step-2---marking-duplicate-reads)
+* [Step 3: Variant call using GATK 4](#step-3---variant-call-using-gatk-4)
+* [Step 4: Variant refinement](#step-4---variant-refinement)
+* [Step 5: Calling phasing sets directly from the sequencing data](#step-5---calling-phasing-sets-directly-from-the-sequencing-data)
+* [Step 6: Normalize WhatsHap VCF to a biallelic VCF](#step-6---normalize-whatshap-vcf-to-a-biallelic-vcf)
+* [Step 7: Calling haplotypes](#step-7---calling-haplotypes)
+* [Step 8: Convert the biallelic VCF to multi-allelic VCF](#step-8---convert-the-biallelic-vcf-to-multi-allelic-vcf)
+* [Step 9: Calling complete sequences and HLA alleles](#step-9---calling-complete-sequences-and-hla-alleles)
+
+
+
+## Important notes and data compatibility:
 This pipeline was designed to call SNPs and InDels in the MHC region, phase them to obtain extended haplotypes, and call HLA alleles directly from the phased VCF data.
 
-Data compatibility: This tutorial supports Illumina whole-genome sequencing (WGS) and can process many (thousands) of samples simultaneously. For exomes, amplicons, and Oxford Nanopore data, please use the hla-mapper v5 workflow (https://github.com/erickcastelli/hla-mapper).
+Data compatibility: This tutorial supports Illumina whole-genome sequencing (WGS) and can process many (thousands) of samples simultaneously. For exomes, amplicons, and Oxford Nanopore data, please use the [hla-mapper v5 workflow](https://github.com/erickcastelli/hla-mapper).
 
 
 System compatibility: Linux. We have tested with Ubuntu 22.04. Other versions might be compatible.
@@ -21,7 +37,9 @@ Read depth: please note that read depth is essential. We recommend coverage of a
 
 Read size: you will get better results with a read size larger than 100 nucleotides and paired-end sequencing, although the pipeline also supports single-end sequencing data. We recommend a minimum of 2 x 150bp.
 
-Sample size: The minimum sample size we have tested is 150 samples. If you need to process small sample sizes or just one sample, please use the hla-mapper v5 workflow (https://github.com/erickcastelli/hla-mapper). 
+Sample size: The minimum sample size we have tested is 150 samples. If you need to process small sample sizes or just one sample, please use the [hla-mapper v5 workflow](https://github.com/erickcastelli/hla-mapper). 
+
+[Back to Summary](#summary)
 
 
 ## Dependences
@@ -51,8 +69,9 @@ Emboss, 6.6 (https://emboss.sourceforge.net/download/)
 
 BGZIP and TABIX
 
+[Back to Summary](#summary)
 
-## STEP 0: Downloading/Extracting sequencing MHC data from WGS
+## STEP 0: Downloading and Extracting sequencing MHC data from WGS
 When working with whole-genome sequencing data already aligned to a reference genome, reads from highly polymorphic regions such as the MHC may be misaligned to other genomic locations or not aligned at all. In paired-end data, this can result in discordant pairs, where one read maps to the MHC region while its mate maps elsewhere.
 
 The following steps are recommended to ensure that all read pairs associated with the MHC region are fully recovered.
@@ -77,6 +96,10 @@ Please check [/support/](./support) for potentially useful files. All files assu
 
 5. Index the resulting BAM file
 > samtools index -@ <threads> sample.MHC_KIR_NKG.bam
+
+[Back to Summary](#summary)
+
+
 
 ## STEP 1: Using hla-mapper to get unbiased read alignment for HLA genes
 This step is essential. You won't retrieve accurate genotypes in HLA genes unless you use an alignment method tailored for these genes.
@@ -108,12 +131,18 @@ For hla-mapper v5:
 We used IGV to inspect some hla-mapper BAM files (Sample_Name.adjusted.bam) to ensure everything was correct.
 
 
+[Back to Summary](#summary)
+
+
+
+
 ## STEP 2 - Marking duplicate reads
 We marked duplicate reads in the HLA-mapper-adjusted BAM files using Picard MarkDuplicates. The adjusted BAM files (`Sample_Name.adjusted.bam`) were used as input, and duplicate-marked BAM files were generated together with the corresponding metrics files and BAM indexes.
 
 Example command:
 > PicardCommandLine MarkDuplicates -I Sample_Name.adjusted.bam -M Sample_Name.metrics.txt -O Sample_Name.adjusted.noduplicate.bam --CREATE_INDEX --VALIDATION_STRINGENCY LENIENT
 
+[Back to Summary](#summary)
 
 ## STEP 3 - Variant call using GATK 4
 ### STEP 3A - Genotype using HaplotypeCaller in the GVCF mode
@@ -133,6 +162,8 @@ chr6:32580248–32580250
 > java -Xmx32g -jar gatk-package-4.5.0.0-local.jar HaplotypeCaller -R chr6.fasta -I mark_duplicate/*.bam -O "sample".g.vcf -L problematic_snps-noDQA1.bed -ERC GVCF --max-num-haplotypes-in-population 256 --native-pair-hmm-threads 10 --allow-non-unique-kmers-in-ref TRUE
 
 #### Each of the three gVCF files was processed independently through GenomicsDBImport and joint genotyping before being concatenated into a single VCF file.
+
+
 
 ### Step 3B - Combine GVCF files 
 After processing all samples in GVCF mode, we combined the individual GVCF files using GATK GenomicsDBImport (https://gatk.broadinstitute.org/hc/en-us/articles/360036883491-GenomicsDBImport) to create a single GenomicsDB workspace for downstream joint genotyping.
@@ -155,6 +186,10 @@ The filtered MHC-wide VCF was then concatenated with the VCFs generated from the
 > bcftools concat -Oz -o MHC_withRegions_withSNPs.vcf.gz MHC_noRegion-noSNPs.vcf.gz regions.vcf.gz snps.vcf.gz
 
 The concatenated VCF was subsequently sorted using bcftools sort to ensure proper genomic ordering.
+
+[Back to Summary](#summary)
+
+
 
 ## STEP 4 - Variant refinement
 We applied filter procedures to reduce mapping and genotyping artifacts in the MHC region while preserving validated variants.
@@ -188,6 +223,10 @@ Additional post-processing filters included the removal of known problematic pos
 > bcftools view -T ^introns_to_remove.bed input.vcf > output_noIntrons.vcf
 > bcftools view -T ^known_problems_to_exclude.txt output_noIntrons.vcf > output_noIntrons_knwonProblems.vcf
 
+[Back to Summary](#summary)
+
+
+
 ## STEP 5 - Calling phasing sets directly from the sequencing data
 In this step, we inferred phase sets (micro-haplotypes) directly from the sequencing data using WhatsHap. These phase sets were then used in the downstream haplotyping procedure with SHAPEIT4. We performed read-based phasing using the **parallelize_whatshap.pl** script together with a pedigree file to improve phasing accuracy. This script splits the input VCF into single-sample VCF files, runs WhatsHap for each sample in parallel, and merges the phased outputs into a single VCF file. The input for this step was the refined VCF generated in Step 4, together with the duplicate-marked BAM files generated in Step 2
 
@@ -199,12 +238,18 @@ You will find a whatshap.vcf file in the output folder.
 - Attention: You should copy all the .noduplicate.bam and noduplicate.bam.bai files from each hla-mapper output to the same location, and indicate this location using the -b option.
 ```
 
+[Back to Summary](#summary)
+
+
+
 ## STEP 6 - Normalize WhatsHap VCF to a biallelic VCF
 > bcftools norm -m-any whatshap.vcf > whatshap.biallelic.vcf
 
 We used bgzip and tabix to compress and index the whatshap.biallelic.vcf file
 
 ***attention: you should use bcftools 1.13***
+
+[Back to Summary](#summary)
 
 
 ## STEP 7 - Calling haplotypes
@@ -215,8 +260,16 @@ We used the following command:
 
 The final VCF file is a phased biallelic VCF.
 
+[Back to Summary](#summary)
+
+
+
 ## STEP 8 - Convert the biallelic VCF to multi-allelic VCF
 > bcftools norm -m+any whatshap.biallelic.shapeit.vcf  > whatshap.biallelic.shapeit.multi.vcf 
+
+[Back to Summary](#summary)
+
+
 
 ## STEP 9 - Calling complete sequences and HLA alleles
 In this step, we reconstructed complete HLA gene sequences from the phased VCF generated in the previous steps and compared them against reference sequences from the IPD-IMGT/HLA database.
@@ -227,8 +280,11 @@ Example command:
 
 The **/imgt_db/HLA folder** contains the IPD-IMGT/HLA reference database sequences used during allele identification.
 
+[Back to Summary](#summary)
+
 ## STEP 10 - Checking the alleles
-At this step, please check the .db.txt file and evaluate whether this data is as you expected. Are there too many new alleles, and did you not expect that? Maybe an artifact passed the VQSR/vcfx workflow and needs to be manually removed, or something correct didn't pass the filter and needs to be manually recovered. 
+At this step, please check the .db.txt file and evaluate whether the data matches your expectations. Are there too many new alleles, and did you not expect that? Maybe an artifact passed the VQSR/vcfx workflow and needs to be manually removed, or something correct didn't pass the filter and needs to be manually recovered. 
 
 For instance, if many samples have the same new allele, you may inspect the BAM file for one of these samples and the VCF in IGV to see whether there is a problem. If so, make the necessary adjustments and go back to step 5.
 
+[Back to Summary](#summary)
