@@ -25,7 +25,7 @@ Authors:
 * [Step 7: Calling haplotypes](#step-7---calling-haplotypes)
 * [Step 8: Convert the biallelic VCF to multi-allelic VCF](#step-8---convert-the-biallelic-vcf-to-multi-allelic-vcf)
 * [Step 9: Calling complete sequences and HLA alleles](#step-9---calling-complete-sequences-and-hla-alleles)
-
+* [Step 10: Checking the alleles](#step-10---checking-the-alleles)
 
 
 ## Important notes and data compatibility:
@@ -58,7 +58,7 @@ vcfx 2 (https://github.com/erickcastelli/vcfx)
 
 shapeit4 (https://odelaneau.github.io/shapeit4/)
 
-samtools, 1.19 or higher (http://samtools.sourceforge.net)
+samtools, 1.19 or higher (version 1.13 was used in Steps 6 and 8)(http://samtools.sourceforge.net)
 
 BWA, 0.7.17 (https://sourceforge.net/projects/bio-bwa/files/)
 
@@ -250,7 +250,7 @@ You will find a whatshap.vcf file in the output folder.
 
 We used bgzip and tabix to compress and index the whatshap.biallelic.vcf file
 
-***attention: you should use bcftools 1.13***
+***Note that we used bcftools v1.13 for this step***
 
 [Back to Summary](#summary)
 
@@ -268,7 +268,9 @@ The final VCF file is a phased biallelic VCF.
 
 
 ## STEP 8 - Convert the biallelic VCF to multi-allelic VCF
-> bcftools norm -m+any whatshap.biallelic.shapeit.vcf  > whatshap.biallelic.shapeit.multi.vcf 
+> bcftools norm -m+any whatshap.biallelic.shapeit.vcf  > whatshap.biallelic.shapeit.multi.vcf
+
+***Note that we used bcftools v1.13 for this step***
 
 [Back to Summary](#summary)
 
@@ -289,5 +291,7 @@ The **/imgt_db/HLA folder** contains the IPD-IMGT/HLA reference database sequenc
 At this step, please check the .db.txt file and evaluate whether the data matches your expectations. Are there too many new alleles, and did you not expect that? Maybe an artifact passed the VQSR/vcfx workflow and needs to be manually removed, or something correct didn't pass the filter and needs to be manually recovered. 
 
 For instance, if many samples have the same new allele, you may inspect the BAM file for one of these samples and the VCF in IGV to see whether there is a problem. If so, make the necessary adjustments and go back to step 5.
+
+In the `.db.txt` output file, h1 and h2 correspond to the two haplotypes in the phased VCF. Specifically, h1 corresponds to the alleles on the left side of the phase separator (`|`), while h2 corresponds to those on the right side. For example, for a genotype encoded as `0|1`, h1 carries the reference allele and h2 carries the alternative allele. 
 
 [Back to Summary](#summary)
