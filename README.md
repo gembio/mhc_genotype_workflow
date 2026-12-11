@@ -292,6 +292,6 @@ At this step, please check the .db.txt file and evaluate whether the data matche
 
 For instance, if many samples have the same new allele, you may inspect the BAM file for one of these samples and the VCF in IGV to see whether there is a problem. If so, make the necessary adjustments and go back to step 5.
 
-In the `.db.txt` output file, h1 and h2 correspond to the two haplotypes in the phased VCF. Specifically, h1 corresponds to the alleles on the left side of the phase separator (`|`), while h2 corresponds to those on the right side. For example, for a genotype encoded as `0|1`, h1 carries the reference allele and h2 carries the alternative allele. 
+Note that in the `.db.txt` output file, h1 and h2 correspond to the two haplotypes in the phased VCF. Specifically, h1 corresponds to the alleles on the left side of the phase separator (`|`), and h2 to those on the right side. For example, for a genotype such as `0|1`, h1 carries the reference allele and h2 carries the alternative allele.
 
 [Back to Summary](#summary)
