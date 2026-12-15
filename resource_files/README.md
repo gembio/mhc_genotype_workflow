@@ -1,4 +1,4 @@
-## Phase VCF
+## Phased VCF:
 
 Phased VCF file, from December 2026: [phased_MHC_version1.dec2026.vcf.gz](phased_MHC_version1.dec2026.vcf.gz)
 
