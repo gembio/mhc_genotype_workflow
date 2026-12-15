@@ -1,5 +1,5 @@
 
-Collection of scripts and files to support HLA genotyping and allele calls. 
+## Collection of scripts and files for HLA genotyping and allele calling based on a phased VCF. 
 
 Please check the main README file for instructions.
 
@@ -11,10 +11,10 @@ Please check the main README file for instructions.
 
 - call_alleles.zip (please unzip - for allele calling)
 
-- chr6.fasta [download this](http://www.castelli-lab.net/download/download.php?file=support/chr6.zip)
-
 - CNV.bed (Regions with known copy number variation that are removed from the analysis)
 
 - introns_to_remove.bed (introns from HLA-DRB1 and HLA-DQB1 genes with large InDels)
 
 - known_problems_to_exclude.txt 
+
+- The reference sequence related to chr6 from hg38 should be downloaded [here](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr6.fa.gz) or isolated from the full hg38 reference genome.
