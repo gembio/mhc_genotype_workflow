@@ -1,6 +1,6 @@
 ## VCF phased file with all samples from 1000 Genomes, HGDP, and SABE (Brazilian cohort)
 
-phased_MHC_version1.dec2026.vcf.gz
+Phased VCF file, from December 2026: [phased_MHC_version1.dec2026.vcf.gz](phased_MHC_version1.dec2026.vcf.gz)
 
 ## HLA allele calls for all samples from 1000 Genomes, HGDP, and SABE (Brazilian cohort):
 
