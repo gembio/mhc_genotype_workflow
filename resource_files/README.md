@@ -5,4 +5,4 @@
 - The column called “haplotype” indicates whether the alleles are on chromosome 1 (h1) or chromosome 2 (h2).
 - There is also a column indicating the population and continental classification 
 
-### VCF phased file with all samples from 1000 Genomes, HGDP, and SABE (Brazilian cohort): xxx.vcf.gz
+### VCF phased file with all samples from 1000 Genomes, HGDP, and SABE (Brazilian cohort): phased_MHC_version1.dec2026.vcf.gz
